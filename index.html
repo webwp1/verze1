@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moveit Rádio | 2026</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8a2be2; 
+            --secondary: #00f2fe; 
+            --accent: #ff0055; 
+            --bg-dark: #05050a;
+            --text-light: #ffffff;
+            --glass: rgba(255, 255, 255, 0.05);
+            --border-glass: rgba(255, 255, 255, 0.12);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+        body {
+            background: var(--bg-dark);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* --- DYNAMICKÉ POZADÍ --- */
+        .bg-animate {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -2;
+            background: radial-gradient(circle at 15% 20%, rgba(138, 43, 226, 0.25), transparent 45%),
+                        radial-gradient(circle at 85% 80%, rgba(0, 242, 254, 0.25), transparent 45%);
+            animation: pulseBg 10s ease-in-out infinite alternate;
+        }
+
+        @keyframes pulseBg {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.1); }
+        }
+
+        .main-wrapper { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 60px 20px; width: 100%; z-index: 1; }
+
+        /* --- LOGO --- */
+        header { text-align: center; margin-bottom: 70px; }
+        h1 {
+            font-size: clamp(4rem, 15vw, 8.5rem);
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: -6px;
+            line-height: 0.8;
+            background: linear-gradient(to bottom, #fff 40%, var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 20px rgba(0, 242, 254, 0.5));
+        }
+        .tagline {
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 8px;
+            margin-top: 20px;
+            font-weight: 900;
+            color: var(--accent);
+        }
+
+        /* --- PŘEHRÁVAČ --- */
+        .player-card {
+            background: var(--glass);
+            border: 2px solid var(--border-glass);
+            backdrop-filter: blur(30px);
+            padding: 50px 30px;
+            border-radius: 50px;
+            width: 100%;
+            max-width: 580px;
+            text-align: center;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+            margin-bottom: 70px;
+        }
+
+        .now-playing { margin-bottom: 30px; }
+        #track-title { font-weight: 900; font-size: 2.2rem; display: block; margin-bottom: 8px; line-height: 1.1; color: #fff; text-transform: uppercase; }
+        #track-artist { font-size: 1.1rem; color: var(--secondary); text-transform: uppercase; letter-spacing: 4px; font-weight: 700; }
+
+        .play-outer { position: relative; width: 160px; height: 160px; margin: 35px auto; }
+        .glow-ring {
+            position: absolute;
+            top: -8px; left: -8px; right: -8px; bottom: -8px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--primary), var(--secondary), var(--accent));
+            opacity: 0; transition: 0.5s;
+        }
+        .playing .glow-ring { opacity: 0.7; animation: spin 3s linear infinite; filter: blur(15px); }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        #playBtn {
+            width: 100%; height: 100%;
+            border-radius: 50%; border: none;
+            background: #fff; color: #000;
+            font-size: 3.5rem; cursor: pointer;
+            position: relative; z-index: 10;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .playing #playBtn { background: var(--accent); color: #fff; }
+
+        /* --- GRID SEKCE --- */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px; width: 100%; max-width: 1200px;
+        }
+        .card {
+            background: var(--glass);
+            border: 2px solid var(--border-glass);
+            padding: 45px; border-radius: 40px;
+            transition: 0.4s;
+        }
+        .card:hover { transform: translateY(-10px); border-color: var(--secondary); background: rgba(255,255,255,0.1); }
+
+        .card h2 { 
+            font-size: 1.5rem; font-weight: 900; margin-bottom: 25px; 
+            text-transform: uppercase; color: var(--secondary); letter-spacing: 2px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        
+        .big-text { font-size: 2.2rem; font-weight: 900; display: block; color: #fff; line-height: 1.1; margin-top: 10px; text-transform: uppercase; }
+        .accent-text { color: var(--accent); font-weight: 800; text-transform: uppercase; letter-spacing: 2px; font-size: 0.9rem; }
+
+        /* --- SOCIALS --- */
+        .soc-row { display: flex; gap: 15px; margin-top: 30px; }
+        .soc-item {
+            width: 65px; height: 65px; border-radius: 20px; background: #fff;
+            display: flex; align-items: center; justify-content: center; color: #000;
+            text-decoration: none; font-size: 2rem; transition: 0.3s;
+        }
+        .soc-item:hover { background: var(--secondary); transform: scale(1.1) rotate(5deg); }
+
+        /* --- FOOTER --- */
+        footer {
+            padding: 50px; text-align: center; width: 100%;
+            background: rgba(0,0,0,0.8); margin-top: 80px;
+            border-top: 1px solid var(--border-glass);
+        }
+        footer p { font-size: 0.9rem; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; color: rgba(255,255,255,0.5); }
+        footer a { color: var(--secondary); text-decoration: none; }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 4.5rem; }
+            .card { padding: 35px 25px; }
+            .big-text { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-animate"></div>
+
+    <div class="main-wrapper">
+        <header>
+            <h1>MOVEIT</h1>
+            <p class="tagline">Tvoje vlna energie</p>
+        </header>
+
+        <section class="player-card" id="playerContainer">
+            <div class="now-playing">
+                <span id="track-artist">MOVEIT RÁDIO</span>
+                <span id="track-title">PŘIPRAVEN K POHYBU</span>
+            </div>
+
+            <div class="play-outer">
+                <div class="glow-ring"></div>
+                <button id="playBtn"><i class="fas fa-play" id="playIcon"></i></button>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 15px; width: 85%; margin: 0 auto; opacity: 0.6;">
+                <i class="fas fa-volume-down"></i>
+                <input type="range" id="volume" min="0" max="1" step="0.01" value="0.8" style="flex:1; cursor:pointer; accent-color:#fff;">
+                <i class="fas fa-volume-up"></i>
+            </div>
+        </section>
+
+        <div class="grid">
+            
+            <div class="card">
+                <h2><i class="fas fa-compact-disc"></i> PROGRAM</h2>
+                <p class="accent-text">Startujeme víkend:</p>
+                <span class="big-text">PÁTEČNÍ DJ MIXY</span>
+                <p style="margin-top: 15px; font-weight: 600; color: var(--secondary);">20:00 — 22:00</p>
+            </div>
+
+            <div class="card">
+                <h2><i class="fas fa-microphone"></i> MODERÁTOR</h2>
+                <p class="accent-text">Hostitel show:</p>
+                <span class="big-text">DJ FILIP</span>
+                <p style="margin-top: 15px; font-weight: 600;">Energy & Dance Vibes 2026.</p>
+            </div>
+
+            <div class="card">
+                <h2><i class="fas fa-heart"></i> SLEDUJ NÁS</h2>
+                <p class="accent-text">Buď u toho s námi:</p>
+                <div class="soc-row">
+                    <a href="https://www.instagram.com/moveitradio_sk" class="soc-item" target="_blank"><i class="fab fa-instagram"></i></a>
+                    <a href="https://www.tiktok.com/@moveitradio_sk" class="soc-item" target="_blank"><i class="fab fa-tiktok"></i></a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <footer>
+        <p>POWERED BY <a href="https://sites.google.com/view/martin-weby/web" target="_blank">MARTIN</a> &copy; 2026</p>
+    </footer>
+
+    <audio id="radioAudio" src="https://stream.zeno.fm/jkrusgbmbtcvv" preload="none"></audio>
+
+    <script>
+        const audio = document.getElementById('radioAudio');
+        const playBtn = document.getElementById('playBtn');
+        const playIcon = document.getElementById('playIcon');
+        const playerContainer = document.getElementById('playerContainer');
+        const trackTitle = document.getElementById('track-title');
+        const trackArtist = document.getElementById('track-artist');
+
+        playBtn.addEventListener('click', () => {
+            if (audio.paused) {
+                audio.src = "https://stream.zeno.fm/jkrusgbmbtcvv";
+                audio.play();
+                playIcon.className = 'fas fa-pause';
+                playerContainer.classList.add('playing');
+                if(trackTitle.innerText === "PŘIPRAVEN K POHYBU") {
+                     trackTitle.innerText = "NAČÍTÁM...";
+                }
+            } else {
+                audio.pause();
+                audio.src = ""; 
+                playIcon.className = 'fas fa-play';
+                playerContainer.classList.remove('playing');
+                trackTitle.innerText = "ZASTAVENO";
+            }
+        });
+
+        document.getElementById('volume').addEventListener('input', (e) => {
+            audio.volume = e.target.value;
+        });
+
+        function subscribeToMetadata() {
+            const eventSource = new EventSource('https://api.zeno.fm/mounts/metadata/subscribe/jkrusgbmbtcvv');
+            eventSource.onmessage = (event) => {
+                try {
+                    const data = JSON.parse(event.data);
+                    if (data.streamTitle) {
+                        const parts = data.streamTitle.split(' - ');
+                        if (parts.length > 1) {
+                            trackArtist.innerText = parts[0].trim().toUpperCase();
+                            trackTitle.innerText = parts[1].trim().toUpperCase();
+                        } else {
+                            trackTitle.innerText = data.streamTitle.toUpperCase();
+                        }
+                    }
+                } catch (e) {}
+            };
+            eventSource.onerror = () => { eventSource.close(); setTimeout(subscribeToMetadata, 5000); };
+        }
+        subscribeToMetadata();
+    </script>
+</body>
+</html>
